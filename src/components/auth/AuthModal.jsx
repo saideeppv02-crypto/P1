@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
-import { LogIn, UserPlus, Shield, GraduationCap, UserCheck, KeyRound, AlertCircle, Sparkles } from 'lucide-react';
+import { LogIn, UserPlus, Shield, GraduationCap, UserCheck, KeyRound, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export const AuthModal = ({ isOpen, onClose }) => {
   const { login, registerStudent, quickLoginAs } = useAuth();
@@ -19,6 +19,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
   const [degree, setDegree] = useState('B.Tech Computer Science');
 
   const [error, setError] = useState('');
+  const [regSuccess, setRegSuccess] = useState('');
 
   if (!isOpen && !isForgotOpen) return null;
 
@@ -42,7 +43,11 @@ export const AuthModal = ({ isOpen, onClose }) => {
     }
     try {
       registerStudent(name, email, password, phone, degree);
-      onClose();
+      setRegSuccess(`Welcome, ${name}! Your student account has been created successfully.`);
+      setTimeout(() => {
+        setRegSuccess('');
+        onClose();
+      }, 1500);
     } catch (err) {
       setError(err.message);
     }
@@ -75,7 +80,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                   </div>
                   <div>
                     <h2 className="font-bold text-lg leading-none">Placement Portal</h2>
-                    <span className="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Interview Suite</span>
+                    <span className="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Multi-Student Registration</span>
                   </div>
                 </div>
                 <button onClick={onClose} className="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -84,7 +89,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
               <div className="flex bg-slate-800/80 p-1 rounded-xl gap-1">
                 <button
                   type="button"
-                  onClick={() => { setMode('login'); setError(''); }}
+                  onClick={() => { setMode('login'); setError(''); setRegSuccess(''); }}
                   className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                     mode === 'login' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
                   }`}
@@ -94,7 +99,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setMode('register'); setError(''); }}
+                  onClick={() => { setMode('register'); setError(''); setRegSuccess(''); }}
                   className={`flex-1 py-2 text-xs font-semibold rounded-lg transition-all flex items-center justify-center gap-2 ${
                     mode === 'register' ? 'bg-blue-600 text-white shadow-md' : 'text-slate-400 hover:text-white'
                   }`}
@@ -150,6 +155,13 @@ export const AuthModal = ({ isOpen, onClose }) => {
                 </div>
               )}
 
+              {regSuccess && (
+                <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+                  <span>{regSuccess}</span>
+                </div>
+              )}
+
               {mode === 'login' ? (
                 <form onSubmit={handleLoginSubmit} className="space-y-4">
                   <div>
@@ -168,7 +180,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="e.g. saideeppv02@gmail.com"
+                      placeholder="e.g. saideeppv02@gmail.com or student@gmail.com"
                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     />
                   </div>
@@ -204,13 +216,13 @@ export const AuthModal = ({ isOpen, onClose }) => {
               ) : (
                 <form onSubmit={handleRegisterSubmit} className="space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Student Full Name</label>
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Rahul Sharma"
+                      placeholder="e.g. Ramesh Kumar"
                       className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     />
                   </div>
@@ -222,7 +234,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="rahul@gmail.com"
+                      placeholder="ramesh@gmail.com"
                       className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
                     />
                   </div>
@@ -268,7 +280,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                     type="submit"
                     className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition-colors shadow-lg shadow-emerald-500/25 mt-2"
                   >
-                    Complete Registration
+                    Register & Start Booking
                   </button>
                 </form>
               )}

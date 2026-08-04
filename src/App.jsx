@@ -14,6 +14,7 @@ import { StudentProfile } from './components/student/StudentProfile';
 // Admin Components
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { StudentsManagement } from './components/admin/StudentsManagement';
+import { TimeSlotsManagement } from './components/admin/TimeSlotsManagement';
 import { ScheduleInterview } from './components/admin/ScheduleInterview';
 import { AddFeedback } from './components/admin/AddFeedback';
 import { ReportsView } from './components/admin/ReportsView';
@@ -42,12 +43,7 @@ const AppContent = () => {
         case 'my-interviews':
           return <MyInterviews />;
         case 'profile':
-        case 'resume':
           return <StudentProfile />;
-        case 'progress':
-          return <StudentDashboard onNavigate={setCurrentTab} />;
-        case 'announcements':
-          return <StudentDashboard onNavigate={setCurrentTab} />;
         default:
           return <StudentDashboard onNavigate={setCurrentTab} />;
       }
@@ -60,6 +56,8 @@ const AppContent = () => {
           return <AdminDashboard />;
         case 'students':
           return <StudentsManagement />;
+        case 'time-slots':
+          return <TimeSlotsManagement />;
         case 'interviews':
           return (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -81,10 +79,13 @@ const AppContent = () => {
       switch (currentTab) {
         case 'dashboard':
           return <SuperAdminDashboard />;
+        case 'students':
+          return <StudentsManagement />;
+        case 'time-slots':
+          return <TimeSlotsManagement />;
         case 'admins':
           return <AdminsManagement />;
         case 'settings':
-        case 'backup':
           return <SystemSettings />;
         case 'audit-logs':
           return <AuditLogsView />;

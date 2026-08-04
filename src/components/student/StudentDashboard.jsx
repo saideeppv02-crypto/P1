@@ -1,95 +1,84 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
-import { JoinMeetingModal } from '../common/JoinMeetingModal';
-import { Calendar, CheckCircle2, Clock, Hourglass, Video, ArrowRight, CheckCircle, ChevronRight } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, Hourglass, Bell, AlertCircle, CheckCircle, XCircle } from 'lucide-react';
 
 export const StudentDashboard = ({ onNavigate }) => {
-  const { currentUser } = useAuth();
+  const { currentUser, notifications } = useAuth();
   const { interviews, announcements } = useData();
-  const [selectedMeeting, setSelectedMeeting] = useState(null);
 
-  // Filter student interviews
+  // Student specific notifications & interviews
+  const studentEmail = currentUser?.email?.toLowerCase() || '';
+  const myNotifications = notifications.filter(n => n.userEmail?.toLowerCase() === studentEmail);
+
   const studentInterviews = interviews.filter(
-    i => i.studentId === currentUser?.id || i.studentEmail === currentUser?.email
+    i => i.studentEmail?.toLowerCase() === studentEmail || i.studentId === currentUser?.id
   );
 
-  const todayInterviews = studentInterviews.filter(i => i.status === 'Scheduled' || i.status === 'Completed');
-  const upcomingInterviews = studentInterviews.filter(i => i.status === 'Scheduled');
+  const approvedInterviews = studentInterviews.filter(i => i.status === 'Approved');
+  const pendingInterviews = studentInterviews.filter(i => i.status === 'Pending Approval');
   const completedInterviews = studentInterviews.filter(i => i.status === 'Completed');
-  const pendingInterviews = studentInterviews.filter(i => i.status === 'Pending');
+  const rejectedInterviews = studentInterviews.filter(i => i.status === 'Rejected');
 
-  const mainTodayInterview = studentInterviews[0] || {
-    round: 'L1 Technical Interview',
-    technology: 'Python',
-    interviewer: 'Amit Verma',
-    cabin: 'Cabin 1',
-    timeSlot: '09:00 AM - 09:30 AM'
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'Approved':
+        return <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold border border-emerald-200">Approved by Admin</span>;
+      case 'Pending Approval':
+        return <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-600 text-xs font-bold border border-amber-200">Pending Approval</span>;
+      case 'Completed':
+        return <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold border border-blue-200">Completed</span>;
+      case 'Rejected':
+        return <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200">Rejected</span>;
+      default:
+        return <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">{status}</span>;
+    }
   };
-
-  const progressSteps = [
-    { round: 'L1 Technical', status: 'Completed', detail: 'Python Fundamentals' },
-    { round: 'L2 Technical', status: 'Scheduled', detail: 'Advanced Problem Solving' },
-    { round: 'L3 Technical', status: 'Pending', detail: 'System Design & Code Quality' },
-    { round: 'HR Round', status: 'Pending', detail: 'Culture & Expectations' },
-    { round: 'Manager Round', status: 'Pending', detail: 'Final Leadership Fit' }
-  ];
 
   return (
     <div className="space-y-6">
       
+      {/* Important Notification Alert Banner if any approval */}
+      {myNotifications.length > 0 && (
+        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl shadow-sm text-emerald-900 text-xs space-y-2">
+          <div className="flex items-center gap-2 font-bold text-sm text-emerald-800">
+            <Bell className="w-4 h-4 text-emerald-600 animate-bounce" />
+            <span>Administrator Notifications</span>
+          </div>
+          {myNotifications.slice(0, 2).map((n) => (
+            <div key={n.id} className="p-2.5 bg-white rounded-xl border border-emerald-100 font-medium flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-slate-900">{n.message}</p>
+                <span className="text-[10px] text-slate-400">{n.date}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Top 4 Stat Widgets */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
-        {/* Today's Interviews */}
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-500">Today's Interviews</span>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1</div>
-            <button onClick={() => onNavigate('my-interviews')} className="text-xs font-bold text-blue-600 hover:underline mt-2 inline-block">
-              View Details
-            </button>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
-            <Calendar className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Upcoming Interviews */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-slate-500">Upcoming Interviews</span>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{upcomingInterviews.length || 2}</div>
+            <span className="text-xs font-semibold text-slate-500">Approved Interviews</span>
+            <div className="text-2xl font-extrabold text-emerald-600 mt-1">{approvedInterviews.length}</div>
             <button onClick={() => onNavigate('my-interviews')} className="text-xs font-bold text-emerald-600 hover:underline mt-2 inline-block">
-              View Details
+              View Schedule
             </button>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <Clock className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Completed Interviews */}
-        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-xs font-semibold text-slate-500">Completed Interviews</span>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{completedInterviews.length || 3}</div>
-            <button onClick={() => onNavigate('my-interviews')} className="text-xs font-bold text-purple-600 hover:underline mt-2 inline-block">
-              View Details
-            </button>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
             <CheckCircle2 className="w-6 h-6" />
           </div>
         </div>
 
-        {/* Pending Interviews */}
         <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
           <div>
-            <span className="text-xs font-semibold text-slate-500">Pending Interviews</span>
-            <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">{pendingInterviews.length || 1}</div>
+            <span className="text-xs font-semibold text-slate-500">Pending Approval</span>
+            <div className="text-2xl font-extrabold text-amber-600 mt-1">{pendingInterviews.length}</div>
             <button onClick={() => onNavigate('my-interviews')} className="text-xs font-bold text-amber-600 hover:underline mt-2 inline-block">
-              View Details
+              Check Status
             </button>
           </div>
           <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
@@ -97,141 +86,101 @@ export const StudentDashboard = ({ onNavigate }) => {
           </div>
         </div>
 
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Completed Interviews</span>
+            <div className="text-2xl font-extrabold text-blue-600 mt-1">{completedInterviews.length}</div>
+            <button onClick={() => onNavigate('my-interviews')} className="text-xs font-bold text-blue-600 hover:underline mt-2 inline-block">
+              View Feedback
+            </button>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+            <Clock className="w-6 h-6" />
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between">
+          <div>
+            <span className="text-xs font-semibold text-slate-500">Rejected Requests</span>
+            <div className="text-2xl font-extrabold text-rose-600 mt-1">{rejectedInterviews.length}</div>
+            <button onClick={() => onNavigate('book')} className="text-xs font-bold text-rose-600 hover:underline mt-2 inline-block">
+              Re-book Slot
+            </button>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <XCircle className="w-6 h-6" />
+          </div>
+        </div>
+
       </div>
 
-      {/* Main Grid Section */}
+      {/* Main Content Area */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* Left Column: Today's & Upcoming */}
+        {/* Left Column: My Booked Interviews */}
         <div className="lg:col-span-2 space-y-6">
           
-          {/* Today's Interview Card */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4 flex items-center justify-between">
-              <span>Today's Interview</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-semibold">Live Session</span>
-            </h3>
-
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50/50 dark:from-slate-800 dark:to-slate-800/50 rounded-2xl p-5 border border-blue-100 dark:border-slate-700">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h4 className="text-lg font-extrabold text-blue-700 dark:text-blue-400">
-                    {mainTodayInterview.round}
-                  </h4>
-                  <span className="inline-block px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold mt-1">
-                    {mainTodayInterview.technology}
-                  </span>
-                  <div className="text-xs font-semibold text-slate-600 dark:text-slate-300 mt-3 space-y-1">
-                    <div>Time: <span className="text-slate-900 dark:text-white font-bold">{mainTodayInterview.timeSlot}</span></div>
-                    <div>Interviewer: <span className="text-slate-900 dark:text-white font-bold">{mainTodayInterview.interviewer}</span></div>
-                    <div>Cabin: <span className="text-slate-900 dark:text-white font-bold">{mainTodayInterview.cabin}</span></div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col justify-end">
-                  <button
-                    onClick={() => setSelectedMeeting(mainTodayInterview)}
-                    className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2"
-                  >
-                    <Video className="w-4 h-4" />
-                    Join Meeting
-                  </button>
-                </div>
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">My Interview Booking Requests</h3>
+              <button
+                onClick={() => onNavigate('book')}
+                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md"
+              >
+                + Book New Slot
+              </button>
             </div>
-          </div>
 
-          {/* Upcoming Interviews Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Upcoming Interviews</h3>
-            
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <div>
-                  <h5 className="font-bold text-sm text-slate-900 dark:text-white">L2 Technical Interview</h5>
-                  <p className="text-xs text-slate-500">Python • 10 May 2026, 10:00 AM - 10:30 AM • Cabin 2</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">Scheduled</span>
-              </div>
+              {studentInterviews.length > 0 ? (
+                studentInterviews.map((item) => (
+                  <div key={item.id} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <h5 className="font-bold text-sm text-slate-900 dark:text-white">{item.round} ({item.technology})</h5>
+                        <span className="text-[10px] bg-slate-200 px-2 py-0.5 rounded font-semibold text-slate-700">{item.duration || '30 Mins'}</span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Date: <strong>{item.date}</strong> • Slot: <strong>{item.timeSlot}</strong> • Cabin: <strong>{item.cabin}</strong>
+                      </p>
+                      <p className="text-xs text-slate-400 mt-0.5">Interviewer: {item.interviewer}</p>
+                    </div>
 
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                <div>
-                  <h5 className="font-bold text-sm text-slate-900 dark:text-white">HR Round</h5>
-                  <p className="text-xs text-slate-500">Culture & HR • 12 May 2026, 02:00 PM - 02:30 PM • Cabin 1</p>
+                    <div>
+                      {getStatusBadge(item.status)}
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-8 text-slate-400 text-xs">
+                  No interview slots booked yet. Click "+ Book New Slot" to choose a timing.
                 </div>
-                <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-600 text-xs font-bold">Scheduled</span>
-              </div>
+              )}
             </div>
           </div>
 
         </div>
 
-        {/* Right Column: Interview Progress Timeline */}
+        {/* Right Column: Announcements */}
         <div className="space-y-6">
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Interview Progress</h3>
-              <span className="text-xs font-semibold text-blue-600 cursor-pointer hover:underline" onClick={() => onNavigate('progress')}>
-                View Full Progress
-              </span>
-            </div>
-
-            {/* Vertical Stepper */}
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700">
-              {progressSteps.map((step, idx) => (
-                <div key={idx} className="relative flex items-start gap-3">
-                  <div className={`absolute -left-6 top-0.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                    step.status === 'Completed' ? 'bg-emerald-500 text-white ring-4 ring-emerald-100' :
-                    (step.status === 'Scheduled' ? 'bg-blue-600 text-white ring-4 ring-blue-100' : 'bg-slate-200 text-slate-500')
-                  }`}>
-                    {step.status === 'Completed' ? '✓' : idx + 1}
-                  </div>
-                  <div>
-                    <h5 className="text-xs font-bold text-slate-900 dark:text-white">{step.round}</h5>
-                    <p className="text-[11px] text-slate-500">{step.detail}</p>
-                    <span className={`inline-block text-[10px] font-bold mt-0.5 ${
-                      step.status === 'Completed' ? 'text-emerald-600' :
-                      (step.status === 'Scheduled' ? 'text-blue-600' : 'text-slate-400')
-                    }`}>
-                      {step.status}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Announcements Card */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white">Announcements</h3>
-              <button onClick={() => onNavigate('announcements')} className="text-xs font-bold text-blue-600 hover:underline">
-                View All
-              </button>
-            </div>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">Placement Announcements</h3>
 
             <div className="space-y-3">
-              {announcements.slice(0, 2).map((item) => (
+              {announcements.map((item) => (
                 <div key={item.id} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between text-xs mb-1">
                     <span className="font-bold text-slate-900 dark:text-white">{item.title}</span>
                     <span className="text-[10px] text-slate-400">{item.date}</span>
                   </div>
-                  <p className="text-xs text-slate-500 line-clamp-2">{item.content}</p>
+                  <p className="text-xs text-slate-500">{item.content}</p>
                 </div>
               ))}
             </div>
           </div>
-
         </div>
 
       </div>
-
-      <JoinMeetingModal
-        isOpen={!!selectedMeeting}
-        onClose={() => setSelectedMeeting(null)}
-        interview={selectedMeeting}
-      />
 
     </div>
   );

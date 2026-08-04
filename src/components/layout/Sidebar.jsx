@@ -6,14 +6,12 @@ import {
   Upload,
   CalendarPlus,
   CalendarCheck,
-  TrendingUp,
   Megaphone,
   KeyRound,
   LogOut,
   Users,
   Code2,
   UserCheck,
-  DoorClosed,
   Clock,
   FileBarChart,
   History,
@@ -29,33 +27,26 @@ export const Sidebar = ({ currentTab, setCurrentTab }) => {
 
   const getStudentItems = () => [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'profile', label: 'Profile', icon: User },
-    { id: 'resume', label: 'Resume Upload', icon: Upload },
     { id: 'book', label: 'Book Interview', icon: CalendarPlus },
-    { id: 'my-interviews', label: 'My Interviews', icon: CalendarCheck },
-    { id: 'progress', label: 'Interview Progress', icon: TrendingUp },
-    { id: 'announcements', label: 'Announcements', icon: Megaphone },
-    { id: 'password', label: 'Change Password', icon: KeyRound },
+    { id: 'my-interviews', label: 'My Bookings', icon: CalendarCheck },
+    { id: 'profile', label: 'My Profile & CV', icon: User },
   ];
 
   const getAdminItems = () => [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'students', label: 'Students', icon: Users },
-    { id: 'technologies', label: 'Technologies', icon: Code2 },
-    { id: 'interviewers', label: 'Interviewers', icon: UserCheck },
-    { id: 'cabins', label: 'Cabins', icon: DoorClosed },
-    { id: 'time-slots', label: 'Time Slots', icon: Clock },
-    { id: 'interviews', label: 'Interviews', icon: CalendarCheck },
-    { id: 'reports', label: 'Reports', icon: FileBarChart },
+    { id: 'dashboard', label: 'Dashboard & Approvals', icon: LayoutDashboard },
+    { id: 'students', label: 'Students Management', icon: Users },
+    { id: 'time-slots', label: 'Time Slots Config', icon: Clock },
+    { id: 'interviews', label: 'Schedule & Feedback', icon: CalendarCheck },
+    { id: 'reports', label: 'Placement Reports', icon: FileBarChart },
     { id: 'audit-logs', label: 'Audit Logs', icon: History },
   ];
 
   const getSuperAdminItems = () => [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'admins', label: 'Admins', icon: Shield },
-    { id: 'roles', label: 'Roles & Permissions', icon: Lock },
-    { id: 'settings', label: 'Settings', icon: SlidersHorizontal },
-    { id: 'backup', label: 'Backup & Restore', icon: DatabaseBackup },
+    { id: 'students', label: 'Students Management', icon: Users },
+    { id: 'time-slots', label: 'Time Slots Config', icon: Clock },
+    { id: 'admins', label: 'Admins Management', icon: Shield },
+    { id: 'settings', label: 'Backup & Settings', icon: DatabaseBackup },
     { id: 'audit-logs', label: 'Audit Logs', icon: History },
   ];
 
@@ -75,13 +66,6 @@ export const Sidebar = ({ currentTab, setCurrentTab }) => {
               {role === 'superadmin' ? 'Super Admin' : (role === 'admin' ? 'Admin Suite' : 'Student Portal')}
             </span>
           </div>
-        </div>
-
-        {/* User Role Tag */}
-        <div className="px-3 mb-4">
-          <span className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
-            {role.toUpperCase()} NAVIGATION
-          </span>
         </div>
 
         {/* Nav links */}

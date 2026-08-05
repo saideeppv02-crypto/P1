@@ -3,6 +3,33 @@ import { useAuth } from '../../context/AuthContext';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { LogIn, UserPlus, Shield, GraduationCap, UserCheck, KeyRound, AlertCircle, Sparkles, CheckCircle2 } from 'lucide-react';
 
+export const DEGREE_OPTIONS = [
+  // B.Sc Degrees
+  "B.Sc Computer Science",
+  "B.Sc Information Technology (IT)",
+  "B.Sc Artificial Intelligence & Data Science",
+  "B.Sc Data Analytics",
+  "B.Sc Cybersecurity",
+  "B.Sc Software Engineering",
+  "B.Sc Mathematics",
+  "B.Sc Physics",
+  "B.Sc Chemistry",
+  "B.Sc Biotechnology",
+  "B.Sc Electronics",
+  "B.Sc Statistics",
+  // Engineering & Tech
+  "B.Tech Computer Science",
+  "B.Tech Information Technology",
+  "B.Tech Artificial Intelligence & Machine Learning",
+  "B.Tech Electronics & Communication",
+  // Postgrad & Applications
+  "BCA (Bachelor of Computer Applications)",
+  "MCA (Master of Computer Applications)",
+  "M.Sc Computer Science",
+  "M.Sc Data Science",
+  "M.Tech Software Engineering"
+];
+
 export const AuthModal = ({ isOpen, onClose }) => {
   const { login, registerStudent, quickLoginAs } = useAuth();
 
@@ -16,7 +43,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
   // Registration specific
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [degree, setDegree] = useState('B.Tech Computer Science');
+  const [degree, setDegree] = useState('B.Sc Computer Science');
 
   const [error, setError] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
@@ -80,7 +107,7 @@ export const AuthModal = ({ isOpen, onClose }) => {
                   </div>
                   <div>
                     <h2 className="font-bold text-lg leading-none">Placement Portal</h2>
-                    <span className="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Multi-Role Portal</span>
+                    <span className="text-[10px] text-blue-400 font-semibold uppercase tracking-wider">Student Registration</span>
                   </div>
                 </div>
                 <button onClick={onClose} className="text-slate-400 hover:text-white text-lg font-bold">✕</button>
@@ -250,17 +277,39 @@ export const AuthModal = ({ isOpen, onClose }) => {
                     />
                   </div>
 
+                  {/* Degree / Branch Dropdown with B.Sc streams */}
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Degree / Branch</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Degree / Branch / Field of Study</label>
                     <select
                       value={degree}
                       onChange={(e) => setDegree(e.target.value)}
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium"
                     >
-                      <option value="B.Tech Computer Science">B.Tech Computer Science</option>
-                      <option value="B.Tech Information Technology">B.Tech Information Technology</option>
-                      <option value="M.Tech Software Engineering">M.Tech Software Engineering</option>
-                      <option value="MCA / Computer Applications">MCA / Computer Applications</option>
+                      <optgroup label="B.Sc (Bachelor of Science) Degrees">
+                        <option value="B.Sc Computer Science">B.Sc Computer Science</option>
+                        <option value="B.Sc Information Technology (IT)">B.Sc Information Technology (IT)</option>
+                        <option value="B.Sc Artificial Intelligence & Data Science">B.Sc Artificial Intelligence & Data Science</option>
+                        <option value="B.Sc Data Analytics">B.Sc Data Analytics</option>
+                        <option value="B.Sc Cybersecurity">B.Sc Cybersecurity</option>
+                        <option value="B.Sc Software Engineering">B.Sc Software Engineering</option>
+                        <option value="B.Sc Mathematics">B.Sc Mathematics</option>
+                        <option value="B.Sc Physics">B.Sc Physics</option>
+                        <option value="B.Sc Chemistry">B.Sc Chemistry</option>
+                        <option value="B.Sc Biotechnology">B.Sc Biotechnology</option>
+                        <option value="B.Sc Electronics">B.Sc Electronics</option>
+                        <option value="B.Sc Statistics">B.Sc Statistics</option>
+                      </optgroup>
+
+                      <optgroup label="Engineering & Other Degrees">
+                        <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                        <option value="B.Tech Information Technology">B.Tech Information Technology</option>
+                        <option value="B.Tech AI & ML">B.Tech AI & Machine Learning</option>
+                        <option value="BCA (Bachelor of Computer Applications)">BCA (Bachelor of Computer Applications)</option>
+                        <option value="MCA (Master of Computer Applications)">MCA (Master of Computer Applications)</option>
+                        <option value="M.Sc Computer Science">M.Sc Computer Science</option>
+                        <option value="M.Sc Data Science">M.Sc Data Science</option>
+                        <option value="M.Tech Software Engineering">M.Tech Software Engineering</option>
+                      </optgroup>
                     </select>
                   </div>
 

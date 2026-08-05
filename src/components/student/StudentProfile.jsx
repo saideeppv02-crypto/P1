@@ -7,9 +7,9 @@ export const StudentProfile = () => {
   
   const [name, setName] = useState(currentUser?.name || '');
   const [phone, setPhone] = useState(currentUser?.phone || '9876543210');
-  const [degree, setDegree] = useState(currentUser?.degree || 'B.Tech Computer Science');
+  const [degree, setDegree] = useState(currentUser?.degree || 'B.Sc Computer Science');
   const [passingYear, setPassingYear] = useState(currentUser?.passingYear || '2025');
-  const [resumeFile, setResumeFile] = useState(currentUser?.resumeUrl || 'Rahul_Sharma_Resume.pdf');
+  const [resumeFile, setResumeFile] = useState(currentUser?.resumeUrl || null);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   const handleSave = (e) => {
@@ -46,7 +46,7 @@ export const StudentProfile = () => {
             <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">{currentUser?.name}</h2>
             <p className="text-xs text-slate-500">{currentUser?.email}</p>
             <span className="inline-block px-3 py-0.5 rounded-full bg-blue-50 text-blue-600 text-xs font-bold mt-2">
-              Student ID: #{currentUser?.id?.slice(-6) || 'STUD01'}
+              Degree: {currentUser?.degree || 'B.Sc Computer Science'}
             </span>
           </div>
         </div>
@@ -54,7 +54,7 @@ export const StudentProfile = () => {
         {savedSuccess && (
           <div className="mb-6 p-3 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Profile details updated successfully!</span>
+            <span>Profile and Degree details updated successfully!</span>
           </div>
         )}
 
@@ -80,14 +80,39 @@ export const StudentProfile = () => {
               />
             </div>
 
-            <div>
+            <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-slate-600 mb-1">Degree & Branch</label>
-              <input
-                type="text"
+              <select
                 value={degree}
                 onChange={(e) => setDegree(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+              >
+                <optgroup label="B.Sc (Bachelor of Science) Degrees">
+                  <option value="B.Sc Computer Science">B.Sc Computer Science</option>
+                  <option value="B.Sc Information Technology (IT)">B.Sc Information Technology (IT)</option>
+                  <option value="B.Sc Artificial Intelligence & Data Science">B.Sc Artificial Intelligence & Data Science</option>
+                  <option value="B.Sc Data Analytics">B.Sc Data Analytics</option>
+                  <option value="B.Sc Cybersecurity">B.Sc Cybersecurity</option>
+                  <option value="B.Sc Software Engineering">B.Sc Software Engineering</option>
+                  <option value="B.Sc Mathematics">B.Sc Mathematics</option>
+                  <option value="B.Sc Physics">B.Sc Physics</option>
+                  <option value="B.Sc Chemistry">B.Sc Chemistry</option>
+                  <option value="B.Sc Biotechnology">B.Sc Biotechnology</option>
+                  <option value="B.Sc Electronics">B.Sc Electronics</option>
+                  <option value="B.Sc Statistics">B.Sc Statistics</option>
+                </optgroup>
+
+                <optgroup label="Engineering & Other Degrees">
+                  <option value="B.Tech Computer Science">B.Tech Computer Science</option>
+                  <option value="B.Tech Information Technology">B.Tech Information Technology</option>
+                  <option value="B.Tech AI & ML">B.Tech AI & Machine Learning</option>
+                  <option value="BCA (Bachelor of Computer Applications)">BCA (Bachelor of Computer Applications)</option>
+                  <option value="MCA (Master of Computer Applications)">MCA (Master of Computer Applications)</option>
+                  <option value="M.Sc Computer Science">M.Sc Computer Science</option>
+                  <option value="M.Sc Data Science">M.Sc Data Science</option>
+                  <option value="M.Tech Software Engineering">M.Tech Software Engineering</option>
+                </optgroup>
+              </select>
             </div>
 
             <div>
@@ -140,7 +165,7 @@ export const StudentProfile = () => {
             type="submit"
             className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition-all shadow-md shadow-blue-500/20"
           >
-            Save Profile Changes
+            Save Profile & Degree Changes
           </button>
         </form>
       </div>

@@ -27,36 +27,37 @@ const DEFAULT_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState(() => {
-    const saved = localStorage.getItem('placement_users_v3');
+    const saved = localStorage.getItem('placement_users_v4');
     return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS;
   });
 
+  // Default currentUser is NULL so no dashboard opens without entering email & password
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('placement_current_user_v3');
-    return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS[0]; // Default to Super Admin
+    const saved = localStorage.getItem('placement_current_user_v4');
+    return saved ? JSON.parse(saved) : null;
   });
 
   const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('placement_notifications_v3');
+    const saved = localStorage.getItem('placement_notifications_v4');
     return saved ? JSON.parse(saved) : [];
   });
 
   const [otpRequest, setOtpRequest] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem('placement_users_v3', JSON.stringify(users));
+    localStorage.setItem('placement_users_v4', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('placement_current_user_v3', JSON.stringify(currentUser));
+      localStorage.setItem('placement_current_user_v4', JSON.stringify(currentUser));
     } else {
-      localStorage.removeItem('placement_current_user_v3');
+      localStorage.removeItem('placement_current_user_v4');
     }
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('placement_notifications_v3', JSON.stringify(notifications));
+    localStorage.setItem('placement_notifications_v4', JSON.stringify(notifications));
   }, [notifications]);
 
   const login = (email, password) => {
@@ -68,7 +69,7 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(found);
       return found;
     } else {
-      throw new Error('Invalid email or password credentials.');
+      throw new Error('Invalid email address or password. Please try again.');
     }
   };
 
@@ -90,7 +91,7 @@ export const AuthProvider = ({ children }) => {
           avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=250',
           phone: '9876543210',
           status: 'active',
-          degree: 'B.Tech Computer Science'
+          degree: 'B.Sc Computer Science'
         };
         setUsers(prev => [...prev, account]);
       }
@@ -114,7 +115,7 @@ export const AuthProvider = ({ children }) => {
       avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
       phone: phone || '9876543210',
       status: 'active',
-      degree: degree || 'B.Tech Computer Science',
+      degree: degree || 'B.Sc Computer Science',
       passingYear: '2025',
       resumeUrl: null
     };

@@ -27,38 +27,36 @@ const DEFAULT_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState(() => {
-    const saved = localStorage.getItem('placement_users_v4');
+    const saved = localStorage.getItem('placement_users_v5');
     return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS;
   });
 
-  // Default currentUser is NULL so no dashboard opens without entering email & password
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('placement_current_user_v4');
-    return saved ? JSON.parse(saved) : null;
-  });
+  // STRICTLY INITIALIZE TO NULL: Never auto-login from localStorage so opening site ALWAYS asks for Email & Password
+  const [currentUser, setCurrentUser] = useState(null);
 
   const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('placement_notifications_v4');
+    const saved = localStorage.getItem('placement_notifications_v5');
     return saved ? JSON.parse(saved) : [];
   });
 
   const [otpRequest, setOtpRequest] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem('placement_users_v4', JSON.stringify(users));
+    localStorage.setItem('placement_users_v5', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
-    if (currentUser) {
-      localStorage.setItem('placement_current_user_v4', JSON.stringify(currentUser));
-    } else {
-      localStorage.removeItem('placement_current_user_v4');
-    }
-  }, [currentUser]);
-
-  useEffect(() => {
-    localStorage.setItem('placement_notifications_v4', JSON.stringify(notifications));
+    localStorage.setItem('placement_notifications_v5', JSON.stringify(notifications));
   }, [notifications]);
+
+  // Clear any existing stored current_user sessions so page reload forces login
+  useEffect(() => {
+    localStorage.removeItem('placement_current_user_v5');
+    localStorage.removeItem('placement_current_user_v4');
+    localStorage.removeItem('placement_current_user_v3');
+    localStorage.removeItem('placement_current_user_v2');
+    localStorage.removeItem('placement_current_user');
+  }, []);
 
   const login = (email, password) => {
     const found = users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
@@ -69,7 +67,7 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(found);
       return found;
     } else {
-      throw new Error('Invalid email address or password. Please try again.');
+      throw new Error('Invalid email address or password. Please check your credentials.');
     }
   };
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import confetti from 'canvas-confetti';
-import { Calendar, CheckCircle2, Clock, MapPin, UserCheck, Code2, AlertCircle, Hourglass, Info } from 'lucide-react';
+import { Calendar, CheckCircle2, Clock, MapPin, UserCheck, Code2, AlertCircle, Hourglass } from 'lucide-react';
 
 export const BookInterview = ({ onBookSuccess }) => {
   const { currentUser } = useAuth();
@@ -13,7 +13,7 @@ export const BookInterview = ({ onBookSuccess }) => {
   const [selectedInterviewer, setSelectedInterviewer] = useState('Amit Verma');
   const [selectedCabin, setSelectedCabin] = useState('Cabin 1');
   const [selectedDate, setSelectedDate] = useState('2026-05-15');
-  const [selectedSlot, setSelectedSlot] = useState('08:30 AM - 09:00 AM');
+  const [selectedSlot, setSelectedSlot] = useState('09:00 AM - 09:30 AM');
   const [round, setRound] = useState('L1 Technical');
   
   const [isSuccess, setIsSuccess] = useState(false);
@@ -25,6 +25,16 @@ export const BookInterview = ({ onBookSuccess }) => {
   const occupiedSlots = interviews
     .filter(i => i.date === selectedDate && i.cabin === selectedCabin && i.status !== 'Rejected')
     .map(i => i.timeSlot);
+
+  const handleDurationChange = (e) => {
+    const newDuration = e.target.value;
+    setDuration(newDuration);
+    if (newDuration === '30 Minutes') {
+      setSelectedSlot('09:00 AM - 09:30 AM');
+    } else {
+      setSelectedSlot('09:00 AM - 10:00 AM');
+    }
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -80,7 +90,7 @@ export const BookInterview = ({ onBookSuccess }) => {
         <div>
           <h2 className="text-xl font-extrabold text-slate-900 dark:text-white">Book Interview Slot</h2>
           <p className="text-xs text-slate-500 mt-1">
-            Choose duration (30 mins / 1 hour), cabin, and available time slots. Admin approval required.
+            Select duration dropdown (30 Mins / 1 Hour), cabin, and available time slots (09:00 AM to 11:00 PM). Admin approval required.
           </p>
         </div>
         <div className="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
@@ -95,7 +105,7 @@ export const BookInterview = ({ onBookSuccess }) => {
           </div>
           <h3 className="text-2xl font-bold text-slate-900 dark:text-white">Request Submitted for Admin Approval!</h3>
           <p className="text-sm text-slate-600 dark:text-slate-300 mt-2 mb-6 max-w-lg mx-auto">
-            Your {round} request for <strong>{selectedTech}</strong> on <strong>{selectedDate}</strong> at <strong>{selectedSlot}</strong> in <strong>{selectedCabin}</strong> has been sent to Administrator (`saideeppv02@gmail.com`).
+            Your {round} request ({duration}) for <strong>{selectedTech}</strong> on <strong>{selectedDate}</strong> at <strong>{selectedSlot}</strong> in <strong>{selectedCabin}</strong> has been sent to Administrator (`saideeppv02@gmail.com`).
           </p>
           <div className="p-3 bg-blue-50 text-blue-800 text-xs font-semibold rounded-xl max-w-md mx-auto mb-6">
             💡 You will receive a notification alert once Admin approves your interview!
@@ -117,38 +127,20 @@ export const BookInterview = ({ onBookSuccess }) => {
             </div>
           )}
 
-          {/* Slot Duration Switch (30 mins vs 1 Hour) */}
+          {/* Time Section: Duration Dropdown Selection */}
           <div className="bg-slate-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-2">
-              Step 1: Select Interview Duration
+            <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1.5 flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-blue-600" />
+              Select Interview Slot Duration
             </label>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => { setDuration('30 Minutes'); setSelectedSlot('08:30 AM - 09:00 AM'); }}
-                className={`py-3 px-4 rounded-xl text-xs font-bold transition-all border text-center flex flex-col items-center justify-center ${
-                  duration === '30 Minutes'
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 ring-2 ring-blue-300'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span className="text-sm font-extrabold">30 Minutes</span>
-                <span className="text-[10px] opacity-80 mt-0.5">Quick Evaluation Round</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => { setDuration('1 Hour'); setSelectedSlot('08:00 AM - 09:00 AM'); }}
-                className={`py-3 px-4 rounded-xl text-xs font-bold transition-all border text-center flex flex-col items-center justify-center ${
-                  duration === '1 Hour'
-                    ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/25 ring-2 ring-blue-300'
-                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <span className="text-sm font-extrabold">1 Hour (Full Round)</span>
-                <span className="text-[10px] opacity-80 mt-0.5">In-depth Technical Assessment</span>
-              </button>
-            </div>
+            <select
+              value={duration}
+              onChange={handleDurationChange}
+              className="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+            >
+              <option value="30 Minutes">30 Minutes (Half an Hour Slot)</option>
+              <option value="1 Hour">1 Hour (Full Round Slot)</option>
+            </select>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -224,18 +216,18 @@ export const BookInterview = ({ onBookSuccess }) => {
 
           </div>
 
-          {/* Select Time Slot Chips */}
+          {/* Select Time Slot Grid */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">
-                Step 2: Select Time Slot ({duration})
+                Select Time Slot ({duration})
               </label>
               <span className="text-[11px] text-slate-500">
                 Cabin: <strong>{selectedCabin}</strong> | Date: <strong>{selectedDate}</strong>
               </span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
               {currentSlots.map((slot, idx) => {
                 const isFilled = occupiedSlots.includes(slot);
                 const isDisabled = disabledSlots.includes(slot);

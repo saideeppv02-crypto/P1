@@ -4,21 +4,21 @@ const AuthContext = createContext(null);
 
 const DEFAULT_ACCOUNTS = [
   {
-    id: 'usr_admin_1',
-    name: 'Saideep (Admin)',
+    id: 'usr_super_1',
+    name: 'Super Admin',
     email: 'saideeppv02@gmail.com',
     password: 'Saideeppv02@',
-    role: 'admin',
+    role: 'superadmin',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
     phone: '9876543210',
     status: 'active'
   },
   {
-    id: 'usr_super_1',
-    name: 'Super Admin',
-    email: 'superadmin@portal.com',
-    password: 'SuperAdmin123!',
-    role: 'superadmin',
+    id: 'usr_admin_1',
+    name: 'Placement Admin',
+    email: 'admin@portal.com',
+    password: 'Admin123!',
+    role: 'admin',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250',
     phone: '9876543200',
     status: 'active'
@@ -27,36 +27,36 @@ const DEFAULT_ACCOUNTS = [
 
 export const AuthProvider = ({ children }) => {
   const [users, setUsers] = useState(() => {
-    const saved = localStorage.getItem('placement_users_v2');
+    const saved = localStorage.getItem('placement_users_v3');
     return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS;
   });
 
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('placement_current_user_v2');
-    return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS[0]; // Default to Admin
+    const saved = localStorage.getItem('placement_current_user_v3');
+    return saved ? JSON.parse(saved) : DEFAULT_ACCOUNTS[0]; // Default to Super Admin
   });
 
   const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('placement_notifications_v2');
+    const saved = localStorage.getItem('placement_notifications_v3');
     return saved ? JSON.parse(saved) : [];
   });
 
   const [otpRequest, setOtpRequest] = useState(null);
 
   useEffect(() => {
-    localStorage.setItem('placement_users_v2', JSON.stringify(users));
+    localStorage.setItem('placement_users_v3', JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('placement_current_user_v2', JSON.stringify(currentUser));
+      localStorage.setItem('placement_current_user_v3', JSON.stringify(currentUser));
     } else {
-      localStorage.removeItem('placement_current_user_v2');
+      localStorage.removeItem('placement_current_user_v3');
     }
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('placement_notifications_v2', JSON.stringify(notifications));
+    localStorage.setItem('placement_notifications_v3', JSON.stringify(notifications));
   }, [notifications]);
 
   const login = (email, password) => {
@@ -74,14 +74,13 @@ export const AuthProvider = ({ children }) => {
 
   const quickLoginAs = (role) => {
     let account;
-    if (role === 'admin') {
+    if (role === 'superadmin') {
       account = users.find(u => u.email === 'saideeppv02@gmail.com') || DEFAULT_ACCOUNTS[0];
-    } else if (role === 'superadmin') {
-      account = users.find(u => u.role === 'superadmin') || DEFAULT_ACCOUNTS[1];
+    } else if (role === 'admin') {
+      account = users.find(u => u.role === 'admin') || DEFAULT_ACCOUNTS[1];
     } else {
       account = users.find(u => u.role === 'student');
       if (!account) {
-        // Create an example candidate if none exists
         account = {
           id: `usr_student_demo`,
           name: 'Student Candidate',
@@ -123,6 +122,20 @@ export const AuthProvider = ({ children }) => {
     setUsers(prev => [...prev, newUser]);
     setCurrentUser(newUser);
     return newUser;
+  };
+
+  const changeUserPassword = (currentPassword, newPassword) => {
+    if (!currentUser) throw new Error('No user logged in.');
+    if (currentUser.password !== currentPassword) {
+      throw new Error('Current password entered is incorrect.');
+    }
+    if (newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters.');
+    }
+
+    setUsers(prev => prev.map(u => u.id === currentUser.id ? { ...u, password: newPassword } : u));
+    setCurrentUser(prev => ({ ...prev, password: newPassword }));
+    return true;
   };
 
   const addNotification = (userEmail, message) => {
@@ -200,6 +213,7 @@ export const AuthProvider = ({ children }) => {
       login,
       quickLoginAs,
       registerStudent,
+      changeUserPassword,
       requestPasswordReset,
       resetPasswordWithOtp,
       logout,

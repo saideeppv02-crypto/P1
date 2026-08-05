@@ -27,66 +27,75 @@ const DEFAULT_CABINS = [
   { id: 'cab_4', name: 'Executive Suite', capacity: 8, floor: '4th Floor' }
 ];
 
-// Standard slots for 30 min and 1 hour
+// Operating Hours: Morning 09:00 AM to 11:00 PM Night (30 min slots)
 const SLOTS_30_MIN = [
-  '08:00 AM - 08:30 AM',
-  '08:30 AM - 09:00 AM',
   '09:00 AM - 09:30 AM',
   '09:30 AM - 10:00 AM',
   '10:00 AM - 10:30 AM',
   '10:30 AM - 11:00 AM',
+  '11:00 AM - 11:30 AM',
+  '11:30 AM - 12:00 PM',
+  '12:00 PM - 12:30 PM',
+  '12:30 PM - 01:00 PM',
+  '01:00 PM - 01:30 PM',
+  '01:30 PM - 02:00 PM',
   '02:00 PM - 02:30 PM',
   '02:30 PM - 03:00 PM',
   '03:00 PM - 03:30 PM',
-  '03:30 PM - 04:00 PM'
+  '03:30 PM - 04:00 PM',
+  '04:00 PM - 04:30 PM',
+  '04:30 PM - 05:00 PM',
+  '05:00 PM - 05:30 PM',
+  '05:30 PM - 06:00 PM',
+  '06:00 PM - 06:30 PM',
+  '06:30 PM - 07:00 PM',
+  '07:00 PM - 07:30 PM',
+  '07:30 PM - 08:00 PM',
+  '08:00 PM - 08:30 PM',
+  '08:30 PM - 09:00 PM',
+  '09:00 PM - 09:30 PM',
+  '09:30 PM - 10:00 PM',
+  '10:00 PM - 10:30 PM',
+  '10:30 PM - 11:00 PM'
 ];
 
+// Operating Hours: Morning 09:00 AM to 11:00 PM Night (1 hour slots)
 const SLOTS_1_HOUR = [
-  '08:00 AM - 09:00 AM',
   '09:00 AM - 10:00 AM',
   '10:00 AM - 11:00 AM',
   '11:00 AM - 12:00 PM',
+  '12:00 PM - 01:00 PM',
+  '01:00 PM - 02:00 PM',
   '02:00 PM - 03:00 PM',
   '03:00 PM - 04:00 PM',
-  '04:00 PM - 05:00 PM'
-];
-
-const DEFAULT_INTERVIEWS = [
-  {
-    id: 'intv_101',
-    studentId: 'usr_student_demo',
-    studentName: 'Candidate One',
-    studentEmail: 'candidate1@gmail.com',
-    round: 'L1 Technical',
-    technology: 'Python',
-    interviewer: 'Amit Verma',
-    cabin: 'Cabin 1',
-    date: '2026-05-15',
-    timeSlot: '09:00 AM - 09:30 AM',
-    duration: '30 Minutes',
-    status: 'Pending Approval'
-  }
+  '04:00 PM - 05:00 PM',
+  '05:00 PM - 06:00 PM',
+  '06:00 PM - 07:00 PM',
+  '07:00 PM - 08:00 PM',
+  '08:00 PM - 09:00 PM',
+  '09:00 PM - 10:00 PM',
+  '10:00 PM - 11:00 PM'
 ];
 
 const DEFAULT_ANNOUNCEMENTS = [
   {
     id: 'ann_1',
-    title: 'Upcoming Placement Drive 2026',
-    content: 'Registration for technical interview rounds is now open. All students please book your slots.',
-    date: '05 Aug 2026',
+    title: 'Placement Drive Operating Hours Notice',
+    content: 'Interview booking slots are open daily from 09:00 AM in the morning until 11:00 PM at night. Select your slot and submit for approval.',
+    date: '06 Aug 2026',
     badge: 'Notice'
   }
 ];
 
 export const DataProvider = ({ children }) => {
   const [interviews, setInterviews] = useState(() => {
-    const saved = localStorage.getItem('placement_interviews_v2');
-    return saved ? JSON.parse(saved) : DEFAULT_INTERVIEWS;
+    const saved = localStorage.getItem('placement_interviews_v3');
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [disabledSlots, setDisabledSlots] = useState(() => {
-    const saved = localStorage.getItem('placement_disabled_slots_v2');
-    return saved ? JSON.parse(saved) : ['10:30 AM - 11:00 AM'];
+    const saved = localStorage.getItem('placement_disabled_slots_v3');
+    return saved ? JSON.parse(saved) : [];
   });
 
   const [technologies, setTechnologies] = useState(DEFAULT_TECHNOLOGIES);
@@ -97,11 +106,11 @@ export const DataProvider = ({ children }) => {
   const [auditLogs, setAuditLogs] = useState([]);
 
   useEffect(() => {
-    localStorage.setItem('placement_interviews_v2', JSON.stringify(interviews));
+    localStorage.setItem('placement_interviews_v3', JSON.stringify(interviews));
   }, [interviews]);
 
   useEffect(() => {
-    localStorage.setItem('placement_disabled_slots_v2', JSON.stringify(disabledSlots));
+    localStorage.setItem('placement_disabled_slots_v3', JSON.stringify(disabledSlots));
   }, [disabledSlots]);
 
   const addAuditLog = (text) => {
@@ -162,7 +171,7 @@ export const DataProvider = ({ children }) => {
         if (addNotificationCallback) {
           addNotificationCallback(
             i.studentEmail,
-            `Notice: Your ${i.round} interview request for ${i.date} at ${i.timeSlot} was not approved. ${reason || 'Please choose another available time slot.'}`
+            `Notice: Your ${i.round} interview request for ${i.date} at ${i.timeSlot} was not approved. ${reason || 'Please select an alternate available slot.'}`
           );
         }
         addAuditLog(`Admin REJECTED interview #${id.slice(-4)} for ${i.studentName}`);
@@ -195,7 +204,7 @@ export const DataProvider = ({ children }) => {
     if (feedbackData.interviewId) {
       setInterviews(prev => prev.map(i => i.id === feedbackData.interviewId ? { ...i, status: 'Completed' } : i));
     }
-    addAuditLog(`Feedback submitted for student ${feedbackData.studentName}`);
+    addAuditLog(`Feedback submitted for candidate ${feedbackData.studentName}`);
     return newFb;
   };
 
